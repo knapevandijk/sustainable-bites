@@ -97,6 +97,32 @@ function goTo(view) {
 $$(".tab").forEach(t => t.addEventListener("click", () => goTo(t.dataset.view)));
 document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) goTo(g.dataset.goto); });
 
+/* ---------- Swipe left/right to change tab ---------- */
+const VIEWS = ["fridge", "add", "recipes", "impact"];
+let swipeStart = null;
+document.addEventListener("touchstart", e => {
+  if (e.touches.length !== 1) { swipeStart = null; return; }
+  // Not while a sheet is open, while scanning, or when starting on a form field
+  if (!$("#sheet").classList.contains("hidden") || scanner || e.target.closest("input, select, textarea, #reader")) { swipeStart = null; return; }
+  swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (!swipeStart) return;
+  const dx = e.changedTouches[0].clientX - swipeStart.x;
+  const dy = e.changedTouches[0].clientY - swipeStart.y;
+  const quick = Date.now() - swipeStart.t < 600;
+  swipeStart = null;
+  if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const current = VIEWS.findIndex(v => $(`#view-${v}`).classList.contains("active"));
+  const next = current + (dx < 0 ? 1 : -1);
+  if (next < 0 || next >= VIEWS.length) return;
+  goTo(VIEWS[next]);
+  const el = $(`#view-${VIEWS[next]}`);
+  el.classList.remove("slide-from-left", "slide-from-right");
+  void el.offsetWidth; // restart the animation
+  el.classList.add(dx < 0 ? "slide-from-right" : "slide-from-left");
+}, { passive: true });
+
 /* ---------- Toast with undo ---------- */
 let toastTimer;
 function toast(text, undo) {

@@ -52,6 +52,11 @@ h1, h2, h3, .display, .brand { font-family: var(--serif); font-weight: 400; lett
 main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .view { display: none; }
 .view.active { display: block; }
+.view.slide-from-right { animation: slideFromRight .22s ease-out; }
+.view.slide-from-left { animation: slideFromLeft .22s ease-out; }
+@keyframes slideFromRight { from { transform: translateX(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes slideFromLeft { from { transform: translateX(-24px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .view.slide-from-right, .view.slide-from-left { animation: none; } }
 .page-title { font-size: 2.1rem; margin: 4px 2px 14px; line-height: 1.1; }
 
 .card { background: var(--paper); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; border: 1px solid var(--line); }
