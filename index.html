@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sustainable Bites</title>
+  <meta name="description" content="Keep track of what's in your fridge, see what's about to expire and cook healthy recipes with it.">
+  <meta name="theme-color" content="#efe8dc">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sustainable Bites">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">Sustainable Bites</div>
+      <div id="topStatus" class="top-status"></div>
+    </div>
+    <nav class="tabbar">
+      <button class="tab active" data-view="fridge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 9.5h14M8.5 5.5v2M8.5 12.5v4"/></svg>Fridge</button>
+      <button class="tab" data-view="add">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add</button>
+      <button class="tab" data-view="recipes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></svg>Recipes</button>
+      <button class="tab" data-view="impact">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg>Impact</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- FRIDGE -->
+    <section id="view-fridge" class="view active">
+      <div id="alertBox"></div>
+      <div class="toolbar">
+        <input id="filterInput" type="search" placeholder="Search your fridge…" aria-label="Search your fridge">
+        <select id="sortSelect" aria-label="Sort">
+          <option value="date">Use first</option>
+          <option value="name">Name</option>
+          <option value="cat">Category</option>
+        </select>
+      </div>
+      <ul id="itemList" class="item-list"></ul>
+      <div id="emptyFridge" class="empty hidden">
+        <h2 class="display">An empty fridge</h2>
+        <p>Add what you bought and Sustainable Bites keeps an eye on the dates.</p>
+        <button class="btn primary" data-goto="add">Add your first product</button>
+      </div>
+    </section>
+
+    <!-- ADD -->
+    <section id="view-add" class="view">
+      <button id="scanBtn" class="scan-hero">
+        <span class="scan-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 14V8a2 2 0 0 1 2-2h6M34 6h6a2 2 0 0 1 2 2v6M42 34v6a2 2 0 0 1-2 2h-6M14 42H8a2 2 0 0 1-2-2v-6"/><path d="M14 15v18M19 15v18M24 15v18M30 15v18M34 15v18"/></svg>
+        </span>
+        <span><strong>Scan a barcode</strong><br><small>Point your camera at the barcode</small></span>
+      </button>
+      <div id="scanArea" class="scan-area hidden">
+        <div id="reader"></div>
+        <p id="scanMsg" class="muted center">Starting camera…</p>
+        <button id="stopScanBtn" class="btn">Stop</button>
+      </div>
+
+      <div class="card">
+        <h2>Or type it in</h2>
+        <input id="addSearch" type="search" placeholder="e.g. milk, chicken, spinach…" autocomplete="off" aria-label="Search product">
+        <div id="addSuggestions" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <h2>Everyday items, one tap</h2>
+        <p class="muted small">The use-by date is estimated automatically; you can change it afterwards.</p>
+        <div id="quickChips" class="chips"></div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="view-recipes" class="view">
+      <h1 class="page-title">What's for dinner</h1>
+      <div class="segmented" role="tablist">
+        <button class="seg active" data-filter="now">Can make now</button>
+        <button class="seg" data-filter="almost">Missing 1–2</button>
+        <button class="seg" data-filter="all">All</button>
+      </div>
+      <div id="tagFilter" class="chips small-chips"></div>
+      <ul id="recipeList" class="recipe-list"></ul>
+      <div id="emptyRecipes" class="empty hidden">
+        <h2 class="display">Nothing yet</h2>
+        <p id="emptyRecipesText"></p>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="view-impact" class="view">
+      <h1 class="page-title">Your impact</h1>
+      <div class="card">
+        <h2>Food waste</h2>
+        <div id="impactStats" class="stats"></div>
+        <p class="muted small">The average household throws away a lot of food every year. Every product you eat instead of binning counts.</p>
+      </div>
+      <div class="card">
+        <h2>Recent activity</h2>
+        <ul id="historyList" class="history"></ul>
+      </div>
+      <div class="card">
+        <h2>Notifications</h2>
+        <p class="muted small">Get a notification when something is about to expire as you open the app. Works best when the app is on your home screen.</p>
+        <button id="notifyBtn" class="btn">Turn on notifications</button>
+      </div>
+      <div class="card">
+        <h2>Your data</h2>
+        <p class="muted small">Everything is stored on this device only. Download a backup to move it to another device.</p>
+        <div class="row">
+          <button id="exportBtn" class="btn">Download backup</button>
+          <label class="btn">Restore backup<input id="importInput" type="file" accept="application/json" hidden></label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- Sheet (confirm / edit) -->
+  <div id="sheetBackdrop" class="backdrop hidden"></div>
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"></div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
